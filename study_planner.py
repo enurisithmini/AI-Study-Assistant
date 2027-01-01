@@ -1,5 +1,6 @@
 from datetime import datetime, date
 import math
+from tools.study_planner import create_study_plan
 
 def get_student_details():
     name = input("Enter your name: ").strip()
@@ -72,35 +73,6 @@ def get_topics():
             print("Topic cannot be empty. Please enter a valid topic.")
     return topics
 
-
-def create_study_plan(subject, hours, exam_date, topics):
-
-    if not math.isfinite(hours) or hours <= 0:
-        raise ValueError("Study hours must be positive and finite.")
-
-    if not topics:
-        raise ValueError("At least one topic is required.")
-
-    hours_per_topic = hours / len(topics)
-
-    schedule = []
-
-    for topic in topics:
-        topic_plan = {
-            "topic": topic,
-            "hours": hours_per_topic
-        }
-
-        schedule.append(topic_plan)
-
-    study_plan = {
-        "subject": subject,
-        "total_hours": hours,
-        "exam_date": exam_date,
-        "schedule": schedule
-    }
-
-    return study_plan
 
 
 def display_study_plan(plan):

@@ -1,76 +1,87 @@
 # AI Research & Study Assistant
 
-A Python-based academic assistant designed to help students organize their studies, interact with AI-powered learning tools, and eventually perform intelligent research using Retrieval-Augmented Generation (RAG).
+A modular AI-powered academic assistant designed to help university students understand academic concepts, summarize lecture notes, generate quizzes and organize their study schedules.
 
-## Project Status
+The project combines traditional Python programming with Large Language Model (LLM) integration and provides a foundation for Retrieval-Augmented Generation (RAG) and agentic AI.
 
-🚧 Under active development
+**Current version:** v0.3.0 — Academic Study Toolkit
 
-**Current version:** v0.2.0 — Conversational AI Integration
+## Features
 
-## Implemented Features
+### Academic AI Chatbot
+- Gemini-powered academic conversations
+- Academic system instructions
+- Conversation history and contextual follow-up questions
+- Conversation reset and exit commands
+- Input validation and API error handling
 
-### 1. CLI Study Planner
+### Concept Explainer
+- Academic concept explanations
+- Beginner, intermediate and advanced difficulty levels
+- Practical examples and important revision points
+- Reusable prompt templates
 
-- Student and subject information collection
-- Available study hour validation
-- Exam date validation
-- Dynamic topic collection
-- Automatic study time allocation
-- Formatted study schedules
-- Input validation and exception handling
+### Notes Summarizer
+- Multiline lecture note input
+- Structured academic summaries
+- Key definitions and concepts
+- Important revision points
+- Prompts designed to ground summaries in supplied study material
 
-### 2. AI-Powered Academic Chatbot
+### Quiz Generator
+- Generates multiple-choice questions from study material
+- Supports 1–10 questions
+- Four answer options per question
+- Correct answers and explanations
+- Structured JSON responses
+- Pydantic schema validation
+- Input and question-count validation
 
-- Google Gemini LLM integration
-- Interactive command-line chatbot
-- Academic assistant system instructions
-- Multi-turn conversations
-- Session-based conversation history
-- Context-aware follow-up questions
-- Conversation reset functionality
-- Graceful application termination
-- API error handling, including rate limits and service availability errors
-- Secure environment variable configuration
+### Study Planner
+- Collects student and subject information
+- Accepts available study hours, exam date and topics
+- Automatically distributes study time equally across topics
+- Validates study parameters
+- Generates personalized study plans
+- Operates independently of the LLM
+
+### Integrated CLI Toolkit
+- Centralized access to academic tools
+- Menu-driven navigation
+- Reusable tool handlers
+- Multiline input collection
+- Validation and error handling
 
 ## Technology Stack
 
 | Technology | Purpose |
 |---|---|
 | Python | Core application development |
-| Google Gemini API | Large language model integration |
-| Google Gen AI SDK | Communication with Gemini |
-| python-dotenv | Environment variable management |
+| Google Gemini API | AI-powered academic assistance |
+| Google Gen AI SDK | LLM integration |
+| Pydantic | Structured output and schema validation |
+| Python-dotenv | Environment variable management |
 | Git and GitHub | Version control |
 
-### Planned Technologies
+## Project Architecture
 
-- LlamaIndex
-- Vector databases
-- Retrieval-Augmented Generation (RAG)
-- Streamlit
+The application follows a modular architecture that separates user interaction, academic tools, prompt templates and LLM integration.
 
-## Project Structure
+- `app.py` — Academic chatbot
+- `study_planner.py` — Standalone Study Planner CLI
+- `toolkit.py` — Integrated academic toolkit
+- `config.py` — Application configuration
+- `services/llm_service.py` — Reusable Gemini API service
+- `prompts/study_prompts.py` — Academic prompt templates
+- `tools/concept_explainer.py` — Concept explanation tool
+- `tools/summarizer.py` — Notes summarization tool
+- `tools/quiz_generator.py` — Structured quiz generation
+- `tools/study_planner.py` — Reusable study planning logic
+- `examples/` — Tool demonstrations and validation tests
+- `requirements.txt` — Project dependencies
+- `.env.example` — Environment configuration template
 
-```text
-AI-Study-Assistant/
-├── services/
-│   └── llm_service.py
-├── examples/
-│   ├── module_practice.py
-│   ├── json_practice.py
-│   ├── test_llm.py
-│   └── test_error_handling.py
-├── app.py
-├── config.py
-├── study_planner.py
-├── requirements.txt
-├── .env.example
-├── .gitignore
-└── README.md
-```
-
-## Getting Started
+## Installation
 
 ### 1. Clone the repository
 
@@ -81,124 +92,120 @@ cd AI-Study-Assistant
 
 ### 2. Create a virtual environment
 
-```bash
+```powershell
 python -m venv .venv
 ```
 
-Activate the environment on Windows PowerShell:
+### 3. Activate the virtual environment
 
 ```powershell
-.venv\Scripts\Activate.ps1
+.\.venv\Scripts\Activate.ps1
 ```
 
-On Linux or macOS:
+### 4. Install dependencies
 
-```bash
-source .venv/bin/activate
-```
-
-### 3. Install dependencies
-
-```bash
+```powershell
 python -m pip install -r requirements.txt
 ```
 
-### 4. Configure environment variables
+### 5. Configure environment variables
 
-Create a `.env` file in the project root using `.env.example` as a reference.
+Create a `.env` file using the provided template.
 
-```dotenv
-GEMINI_API_KEY=your_api_key_here
-GEMINI_MODEL=your_model_name_here
+```powershell
+Copy-Item .env.example .env
 ```
 
-Obtain a Gemini API key from Google AI Studio and configure a supported Gemini model.
+Configure your Gemini API key and supported model:
+
+```env
+GEMINI_API_KEY=your_api_key_here
+GEMINI_MODEL=your_supported_model_name
+```
 
 Never commit API keys or the `.env` file to version control.
 
-## Running the Applications
+## Running the Application
 
-### CLI Study Planner
+### Academic Chatbot
 
-```bash
-python study_planner.py
-```
-
-Enter the requested student information, available study hours, exam date and topics to generate a study plan.
-
-### AI Academic Chatbot
-
-```bash
+```powershell
 python app.py
 ```
 
-Enter academic questions to interact with the AI assistant.
+### Standalone Study Planner
 
-### Chatbot Commands
+```powershell
+python study_planner.py
+```
 
-| Command | Description |
-|---|---|
-| `clear` | Reset the current conversation |
-| `exit` | Terminate the application |
+### Integrated AI Study Toolkit
 
-The chatbot maintains conversation context during the current session, allowing users to ask follow-up questions.
+```powershell
+python toolkit.py
+```
 
-## Application Architecture
+The integrated toolkit provides the following menu:
 
-The application follows a modular architecture that separates configuration, LLM communication, study planning and user interaction.
+```text
+=============================================
+AI STUDY TOOLKIT v0.3
+=============================================
+1. Explain a concept
+2. Summarize notes
+3. Generate a quiz
+4. Create a study plan
+5. Run the chatbot
+6. Exit
+```
 
-- `app.py` — Main chatbot entry point
-- `config.py` — Application configuration and environment variables
-- `services/llm_service.py` — LLM communication and conversation management
-- `study_planner.py` — Independent study planning component
-- `examples/` — Learning exercises and integration testing scripts
+## Testing and Validation
+
+The project includes example scripts and validation tests covering:
+
+- Academic concept explanations
+- Difficulty-level validation
+- Notes summarization
+- Empty input handling
+- Structured quiz generation
+- Pydantic schema validation
+- Question-count validation
+- Study plan generation
+- Study parameter validation
 
 ## Current Limitations
 
-- Command-line interface only
-- Conversation history is not permanently stored
-- Requires internet access and a valid Gemini API key
-- Subject to API usage quotas and rate limits
-- AI-generated responses may contain inaccuracies
-- Study time is allocated equally across topics
-- No document processing or knowledge retrieval capabilities yet
-- Study planning and chatbot functionality currently operate as separate components
+- AI-generated academic content may contain inaccuracies.
+- AI-powered tools require internet access and a configured Gemini API key.
+- API usage is subject to provider availability and rate limits.
+- Study time is currently distributed equally across topics.
+- Tool selection is currently performed manually through the CLI.
+- Document retrieval and RAG are not yet implemented.
 
 ## Development Roadmap
 
-- [x] Python environment setup
-- [x] Python fundamentals
-- [x] CLI Study Planner
-- [x] LLM API integration
-- [x] Conversational AI chatbot
-- [x] Conversation history management
-- [x] API error handling
-- [ ] Document processing
-- [ ] Text chunking
-- [ ] Embeddings and vector storage
-- [ ] Retrieval-Augmented Generation
-- [ ] Document-based question answering
-- [ ] Intelligent study planning
+- [x] Python fundamentals and CLI Study Planner
+- [x] Gemini API integration
+- [x] Academic chatbot and conversation management
+- [x] Reusable academic prompt templates
+- [x] Concept Explainer
+- [x] Notes Summarizer
+- [x] Structured Quiz Generator
+- [x] Modular Study Planner
+- [x] Integrated CLI Toolkit
+- [ ] Document loading and text extraction
+- [ ] Document chunking
+- [ ] Text embeddings and semantic search
+- [ ] Retrieval-Augmented Generation (RAG)
+- [ ] Intelligent agent-based tool selection
+- [ ] LlamaIndex integration
 - [ ] Streamlit user interface
-- [ ] Comprehensive automated testing
-- [ ] Application deployment
+- [ ] Final testing and deployment
 
-## Software Engineering Principles
+## Project Objective
 
-- Modular architecture
-- Separation of concerns
-- Code reusability
-- Defensive programming
-- Exception handling
-- Secure configuration management
+This project is developed as a practical learning and portfolio project to explore Python software development, LLM integration, prompt engineering, structured AI outputs, retrieval systems and agentic AI applications.
 
 ## Author
 
-**Enuri Sithmini**
-
-Computer Science Undergraduate  
-University of Colombo School of Computing
-
-## Purpose
-
-This project is being developed as a personal software engineering and applied artificial intelligence portfolio project, with a focus on building practical LLM-powered academic applications.
+Developed by [Enuri Sithmini](https://github.com/enurisithmini).
