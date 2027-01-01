@@ -1,7 +1,8 @@
-
+from pydantic import BaseModel
 from google import genai
 from google.genai import types
 from config import GEMINI_API_KEY, GEMINI_MODEL
+from typing import TypeVar
 
 
 SYSTEM_PROMPT = """
@@ -63,4 +64,55 @@ def create_chat_session():
         config=types.GenerateContentConfig(
             system_instruction=SYSTEM_PROMPT
         )
+    )
+
+
+def generate_response(
+    prompt: str,
+    system_instruction: str | None = None
+) -> str:
+    if not prompt.strip():
+        raise ValueError("Prompt cannot be empty.")
+
+    client = get_client()
+
+    response = client.models.generate_content(
+        model=GEMINI_MODEL,
+        contents=prompt,
+        config=types.GenerateContentConfig(
+            system_instruction=system_instruction
+        )
+    )
+
+    if not response.text:
+        raise ValueError("No response generated.")
+
+    return response.text
+
+
+T = TypeVar("T", bound=BaseModel)
+def generate_structured_response(
+    prompt: str,
+    schema: type[T]
+) -> T:
+
+    if not prompt.strip():
+        raise ValueError("Prompt cannot be empty.")
+
+    client = get_client()
+
+    response = client.models.generate_content(
+        model=GEMINI_MODEL,
+        contents=prompt,
+        config=types.GenerateContentConfig(
+            response_mime_type="application/json",
+            response_schema=schema
+        )
+    )
+
+    if not response.text:
+        raise ValueError("No response generated.")
+
+    return schema.model_validate_json(
+        response.text
     )
