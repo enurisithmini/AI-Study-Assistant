@@ -2,6 +2,7 @@
 .venv/
 venv/
 env/
+.venv_backup/
 
 # Python cache
 __pycache__/
@@ -32,3 +33,13 @@ dist/
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# Private academic documents
+documents/*
+!documents/.gitkeep
+data/
+
+# Generated vector index data
+storage/
+vector_store/
+index_data/
