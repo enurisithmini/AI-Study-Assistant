@@ -1,3 +1,5 @@
+from unittest import result
+
 from tools.concept_explainer import explain_concept
 from tools.summarizer import summarize_notes
 from tools.quiz_generator import generate_quiz
@@ -10,20 +12,25 @@ from study_planner import (
     display_study_plan
 )
 from app import main as run_chatbot
+from tools.document_qa import (
+    prepare_document,
+    ask_document
+)
 
 
 def display_menu():
     print("\n" + "=" * 45)
-    print("AI STUDY TOOLKIT v0.3")
+    print("AI STUDY TOOLKIT v0.4")
     print("=" * 45)
 
-    #Display all six menu options
+    #Display all seven menu options
     print("1. Explain a concept")
     print("2. Summarize notes")
     print("3. Generate a quiz")
     print("4. Create a study plan")
     print("5. Run the chatbot")
-    print("6. Exit")
+    print("6. Ask questions about a PDF")
+    print("7. Exit")
 
 
 def handle_concept_explainer():
@@ -146,6 +153,81 @@ def handle_study_planner():
     display_study_plan(plan)
 
 
+def handle_document_qa():
+
+    file_path = input(
+        "Enter the path to the PDF document: "
+    ).strip()
+
+    if not file_path:
+        raise ValueError("PDF path cannot be empty.")
+
+    print("\nProcessing document...")
+
+    # Build the index only once
+    index = prepare_document(file_path)
+
+    print("\nDocument indexed successfully!")
+    print("Type 'back' to return to the main menu.")
+
+    while True:
+
+        question = input(
+            "\nEnter your question: "
+        ).strip()
+
+        # Return to main menu
+        if question.lower() in ("back", "exit"):
+            print("Returning to main menu...")
+            break
+
+        # Validate question
+        if not question:
+            print("Question cannot be empty. Please try again.")
+            continue
+
+        try:
+
+            # Ask a question using the existing index
+            result = ask_document(index, question)
+
+            answer = result["answer"]
+            sources = result["sources"]
+
+            # Display the generated answer
+            print("\nAI Answer:")
+            print(answer)
+
+            # Display retrieved sources
+            print("\nRetrieved sources:")
+
+            if not sources:
+                print("No sources available.")
+
+            for source in sources:
+
+                score = source["score"]
+
+                score_text = (
+                    f"{score:.4f}"
+                    if score is not None
+                    else "N/A"
+                )
+
+                print(
+                    f"[Source {source['source_id']}] "
+                    f"{source['file_name']} | "
+                    f"Page: {source['page_number']} | "
+                    f"Score: {score_text}"
+                )
+
+        except ValueError as error:
+            print(f"\nValidation error: {error}")
+
+        except Exception as error:
+            print(f"\nAn error occurred: {error}")
+
+
 def main():
 
     while True:
@@ -172,6 +254,9 @@ def main():
                 run_chatbot()
 
             elif choice == "6":
+                handle_document_qa()
+
+            elif choice == "7":
                 print("Thank you for using AI Study Toolkit!")
                 break
 

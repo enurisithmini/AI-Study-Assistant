@@ -1,87 +1,160 @@
 # AI Research & Study Assistant
 
-A modular AI-powered academic assistant designed to help university students understand academic concepts, summarize lecture notes, generate quizzes and organize their study schedules.
+**v0.4.0 — Document-Based AI Study Assistant**
 
-The project combines traditional Python programming with Large Language Model (LLM) integration and provides a foundation for Retrieval-Augmented Generation (RAG) and agentic AI.
+An AI-powered academic assistant designed to help university students understand concepts, summarize study materials, generate quizzes, organize study schedules and ask questions about academic documents.
 
-**Current version:** v0.3.0 — Academic Study Toolkit
+The application combines traditional Python programming, Large Language Models (LLMs), structured AI responses and Retrieval-Augmented Generation (RAG) through a modular command-line interface.
 
 ## Features
 
-### Academic AI Chatbot
-- Gemini-powered academic conversations
-- Academic system instructions
-- Conversation history and contextual follow-up questions
-- Conversation reset and exit commands
-- Input validation and API error handling
+### Academic Chatbot
+
+- Interactive AI-powered academic conversations.
+- Conversation history and contextual responses.
+- Academic system instructions.
+- Input validation and API error handling.
 
 ### Concept Explainer
-- Academic concept explanations
-- Beginner, intermediate and advanced difficulty levels
-- Practical examples and important revision points
-- Reusable prompt templates
+
+- Clear explanations of academic concepts.
+- Beginner, intermediate and advanced difficulty levels.
+- Practical examples and structured explanations.
 
 ### Notes Summarizer
-- Multiline lecture note input
-- Structured academic summaries
-- Key definitions and concepts
-- Important revision points
-- Prompts designed to ground summaries in supplied study material
+
+- Generates structured summaries from study materials.
+- Extracts important concepts and definitions.
+- Produces concise revision material.
 
 ### Quiz Generator
-- Generates multiple-choice questions from study material
-- Supports 1–10 questions
-- Four answer options per question
-- Correct answers and explanations
-- Structured JSON responses
-- Pydantic schema validation
-- Input and question-count validation
+
+- Generates multiple-choice questions from academic content.
+- Provides four answer options per question.
+- Includes correct answers and explanations.
+- Uses Pydantic models to validate structured AI responses.
 
 ### Study Planner
-- Collects student and subject information
-- Accepts available study hours, exam date and topics
-- Automatically distributes study time equally across topics
-- Validates study parameters
-- Generates personalized study plans
-- Operates independently of the LLM
 
-### Integrated CLI Toolkit
-- Centralized access to academic tools
-- Menu-driven navigation
-- Reusable tool handlers
-- Multiline input collection
-- Validation and error handling
+- Creates personalized study schedules.
+- Allocates available study hours across academic topics.
+- Validates study hours, exam dates and topics.
+- Uses deterministic Python logic without requiring an LLM.
+
+### Document-Based Question Answering (RAG)
+
+- Loads text-based PDF documents using PyPDF.
+- Extracts text and preserves filename and page-number metadata.
+- Handles missing, encrypted, oversized and unreadable PDF files.
+- Splits documents into smaller chunks using LlamaIndex SentenceSplitter.
+- Generates document and query embeddings using Gemini Embedding 2.
+- Integrates Gemini with LlamaIndex through a custom embedding adapter.
+- Builds an in-memory vector index.
+- Retrieves semantically relevant document chunks.
+- Generates answers using retrieved academic context.
+- Provides source identifiers, filenames, page numbers and similarity scores.
+- Reuses the document index across multiple questions.
+- Supports continuous document-based question answering through the CLI toolkit.
 
 ## Technology Stack
 
 | Technology | Purpose |
 |---|---|
 | Python | Core application development |
-| Google Gemini API | AI-powered academic assistance |
-| Google Gen AI SDK | LLM integration |
-| Pydantic | Structured output and schema validation |
-| Python-dotenv | Environment variable management |
+| Google Gemini API | AI answer generation and embeddings |
+| Google Gen AI SDK | Gemini API integration |
+| LlamaIndex Core | Document chunking, vector indexing and retrieval |
+| PyPDF | PDF text extraction |
+| Pydantic | Structured response validation |
+| python-dotenv | Environment variable management |
 | Git and GitHub | Version control |
 
-## Project Architecture
+## RAG Architecture
 
-The application follows a modular architecture that separates user interaction, academic tools, prompt templates and LLM integration.
+```text
+PDF Document
+     |
+     v
+PDF Text Extraction
+     |
+     v
+LlamaIndex Documents + Metadata
+     |
+     v
+Sentence-Based Chunking
+     |
+     v
+Custom Gemini Embedding Adapter
+     |
+     v
+In-Memory Vector Index
+     |
+     v
+Semantic Retrieval <--- Student Question
+     |
+     v
+Retrieved Context + Source Metadata
+     |
+     v
+Gemini LLM
+     |
+     v
+Document-Grounded Answer + Sources
+```
 
-- `app.py` — Academic chatbot
-- `study_planner.py` — Standalone Study Planner CLI
-- `toolkit.py` — Integrated academic toolkit
-- `config.py` — Application configuration
-- `services/llm_service.py` — Reusable Gemini API service
-- `prompts/study_prompts.py` — Academic prompt templates
-- `tools/concept_explainer.py` — Concept explanation tool
-- `tools/summarizer.py` — Notes summarization tool
-- `tools/quiz_generator.py` — Structured quiz generation
-- `tools/study_planner.py` — Reusable study planning logic
-- `examples/` — Tool demonstrations and validation tests
-- `requirements.txt` — Project dependencies
-- `.env.example` — Environment configuration template
+### Initial RAG Configuration
 
-## Installation
+| Parameter | Value |
+|---|---|
+| Chunk size | 512 tokens |
+| Chunk overlap | 50 tokens |
+| Retrieved chunks | 3 |
+| Embedding model | Gemini Embedding 2 |
+| Vector storage | In-memory |
+| Maximum PDF size | 20 MB |
+
+These settings provide an initial configuration for experimentation and may be adjusted to improve retrieval quality and performance.
+
+## Project Structure
+
+```text
+AI-Study-Assistant/
+|
+|-- app.py
+|-- toolkit.py
+|-- study_planner.py
+|-- config.py
+|
+|-- services/
+|   |-- llm_service.py
+|
+|-- prompts/
+|   |-- study_prompts.py
+|
+|-- tools/
+|   |-- concept_explainer.py
+|   |-- summarizer.py
+|   |-- quiz_generator.py
+|   |-- study_planner.py
+|   |-- document_qa.py
+|
+|-- rag/
+|   |-- document_loader.py
+|   |-- text_processor.py
+|   |-- embedding_model.py
+|   |-- vector_index.py
+|   |-- query_engine.py
+|
+|-- examples/
+|-- documents/
+|
+|-- .env.example
+|-- .gitignore
+|-- requirements.txt
+|-- README.md
+```
+
+## Installation and Setup
 
 ### 1. Clone the repository
 
@@ -96,38 +169,63 @@ cd AI-Study-Assistant
 python -m venv .venv
 ```
 
-### 3. Activate the virtual environment
+Activate the environment on Windows:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
 ```
 
-### 4. Install dependencies
+### 3. Install dependencies
 
 ```powershell
 python -m pip install -r requirements.txt
 ```
 
-### 5. Configure environment variables
+### 4. Configure environment variables
 
-Create a `.env` file using the provided template.
+Create a local environment configuration file:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Configure your Gemini API key and supported model:
+Configure the following variables:
 
 ```env
-GEMINI_API_KEY=your_api_key_here
-GEMINI_MODEL=your_supported_model_name
+GEMINI_API_KEY=your_api_key
+GEMINI_MODEL=gemini-3.8-flash
+GEMINI_EMBEDDING_MODEL=gemini-embedding-2
 ```
+
+Obtain a Gemini API key from Google AI Studio.
+
+Ensure that the configured models are available to your Gemini API account.
 
 Never commit API keys or the `.env` file to version control.
 
 ## Running the Application
 
-### Academic Chatbot
+### AI Study Toolkit
+
+```powershell
+python toolkit.py
+```
+
+Available options:
+
+```text
+AI STUDY TOOLKIT v0.4
+
+1. Explain a concept
+2. Summarize notes
+3. Generate a quiz
+4. Create a study plan
+5. Run the chatbot
+6. Ask questions about a PDF
+7. Exit
+```
+
+### Standalone Academic Chatbot
 
 ```powershell
 python app.py
@@ -139,73 +237,125 @@ python app.py
 python study_planner.py
 ```
 
-### Integrated AI Study Toolkit
+## Using Document Question Answering
 
-```powershell
-python toolkit.py
-```
+1. Place a text-based academic PDF inside the local documents directory or provide its filesystem path.
+2. Run the AI Study Toolkit.
+3. Select option 6.
+4. Enter the PDF file path.
+5. Wait for document processing and vector indexing.
+6. Ask questions related to the document.
+7. Review generated answers and retrieved source references.
+8. Type back or exit to return to the main menu.
 
-The integrated toolkit provides the following menu:
+The document index is created once per document QA session and reused for subsequent questions.
+
+### Illustrative Output
 
 ```text
-=============================================
-AI STUDY TOOLKIT v0.3
-=============================================
-1. Explain a concept
-2. Summarize notes
-3. Generate a quiz
-4. Create a study plan
-5. Run the chatbot
-6. Exit
+Enter the path to the PDF document:
+documents/sample_lecture.pdf
+
+Processing document...
+Document indexed successfully!
+
+Enter your question:
+What is supervised learning?
+
+AI Answer:
+Supervised learning uses labelled training
+data to learn relationships between inputs
+and expected outputs. [Source 1]
+
+Retrieved sources:
+[Source 1] sample_lecture.pdf | Page: 3
 ```
 
-## Testing and Validation
+The output above is illustrative. Actual answers and sources depend on the supplied document.
 
-The project includes example scripts and validation tests covering:
+## Testing
 
-- Academic concept explanations
-- Difficulty-level validation
-- Notes summarization
-- Empty input handling
-- Structured quiz generation
-- Pydantic schema validation
-- Question-count validation
-- Study plan generation
-- Study parameter validation
+Individual components can be tested using the example scripts.
+
+```powershell
+python -m examples.test_document_loader
+python -m examples.test_chunking
+python -m examples.test_embeddings
+python -m examples.test_vector_index
+python -m examples.test_retrieval
+python -m examples.test_rag
+```
+
+Testing covers:
+
+- PDF loading and text extraction.
+- Document metadata preservation.
+- Document chunking.
+- Embedding generation.
+- Vector index creation.
+- Semantic retrieval.
+- Document-grounded question answering.
+- Source reference accuracy.
+- Invalid input handling.
+- CLI toolkit integration.
+
+Embedding and answer-generation tests require a working internet connection, valid API configuration and sufficient API quota.
 
 ## Current Limitations
 
-- AI-generated academic content may contain inaccuracies.
-- AI-powered tools require internet access and a configured Gemini API key.
-- API usage is subject to provider availability and rate limits.
-- Study time is currently distributed equally across topics.
-- Tool selection is currently performed manually through the CLI.
-- Document retrieval and RAG are not yet implemented.
+- Supports text-based PDFs only; OCR for scanned documents is not implemented.
+- Complex PDF layouts, diagrams and tables may not be extracted accurately.
+- Vector indexes are stored temporarily in memory.
+- Documents must be indexed again when a new document QA session starts.
+- Embedding generation and AI responses depend on hosted Gemini APIs.
+- Document text and questions are transmitted to the configured API provider during processing.
+- API rate limits, network connectivity and service availability may affect functionality.
+- The custom embedding adapter currently generates individual embedding requests.
+- Semantic retrieval may return irrelevant or incomplete context.
+- AI-generated answers may contain inaccuracies despite document grounding instructions.
+- Source citations are not automatically verified against the original document.
+- Retrieved sources are not necessarily all cited by the generation model.
+- The Study Planner currently uses equal time allocation.
+- Tool selection is currently manual.
+- Automatic internet research is not implemented.
 
 ## Development Roadmap
 
-- [x] Python fundamentals and CLI Study Planner
+- [x] Python foundations and project setup
+- [x] CLI Study Planner
 - [x] Gemini API integration
-- [x] Academic chatbot and conversation management
-- [x] Reusable academic prompt templates
+- [x] Academic chatbot
 - [x] Concept Explainer
 - [x] Notes Summarizer
 - [x] Structured Quiz Generator
-- [x] Modular Study Planner
-- [x] Integrated CLI Toolkit
-- [ ] Document loading and text extraction
-- [ ] Document chunking
-- [ ] Text embeddings and semantic search
-- [ ] Retrieval-Augmented Generation (RAG)
-- [ ] Intelligent agent-based tool selection
-- [ ] LlamaIndex integration
+- [x] Integrated AI Study Toolkit
+- [x] PDF document loading
+- [x] Document chunking
+- [x] Custom Gemini embedding adapter
+- [x] LlamaIndex vector indexing
+- [x] Semantic retrieval
+- [x] Document-based question answering
+- [x] RAG toolkit integration
+- [ ] Agentic AI and automatic tool selection
+- [ ] Persistent vector storage
+- [ ] Improved retrieval and citation validation
 - [ ] Streamlit user interface
-- [ ] Final testing and deployment
+- [ ] Application deployment
 
-## Project Objective
+## Version History
 
-This project is developed as a practical learning and portfolio project to explore Python software development, LLM integration, prompt engineering, structured AI outputs, retrieval systems and agentic AI applications.
+| Version | Description |
+|---|---|
+| v0.1.0 | CLI Study Planner |
+| v0.2.0 | Gemini-powered Academic Chatbot |
+| v0.3.0 | Academic Study Toolkit |
+| v0.4.0 | Document-Based AI Study Assistant |
 
 ## Author
 
-Developed by [Enuri Sithmini](https://github.com/enurisithmini).
+**Enuri Sithmini**
+
+Computer Science Undergraduate  
+University of Colombo School of Computing (UCSC)
+
+Developed as a personal learning and software engineering portfolio project exploring Python, LLM applications, Retrieval-Augmented Generation and Agentic AI.
